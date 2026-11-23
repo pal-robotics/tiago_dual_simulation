@@ -1,0 +1,152 @@
+TIAGo++ ROS 2 Simulation
+==================
+
+This repository contains the launch files to simulate the TIAGo++ robot in ROS 2.
+
+<img src="doc/media/tiago_dual_merged.png" title="TIAGo++" width="300">
+
+
+## Setup
+
+### Prerequisites
+
+1. Install ROS 2 Humble by following the [installation instructions](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debians.html).
+
+2. Update the apt package index and install needed packages
+
+```console
+sudo apt-get update
+
+sudo apt-get install git python3-rosdep python3-colcon-common-extensions
+```
+
+> **Disclaimer**: In our testing environment, we've found out that the simulation is more reliable if we switch to Cyclone DDS. You can do this by installing it with `sudo apt install ros-humble-rmw-cyclonedds-cpp` and setting the `RMW_IMPLEMENTATION` environment variable: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`. More information on working with different DDS implementations [here](https://docs.ros.org/en/humble/How-To-Guides/Working-with-multiple-RMW-implementations.html).
+>
+> We are still looking on the issues when working with Fast RTPS.
+
+
+### Setting up the workspace
+
+Create a workspace and clone all repositories:
+
+```console
+mkdir -p ~/tiago_dual_public_ws/src
+```
+
+Now clone the following repos in the `src` folder:
+1. [tiago_dual_simulation](https://github.com/pal-robotics/tiago_dual_simulation)
+2. [tiago_dual_robot](https://github.com/pal-robotics/tiago_dual_robot)
+3. [tiago_dual_moveit_config](https://github.com/pal-robotics/tiago_dual_moveit_config)
+
+Install dependencies using rosdep
+
+```console
+sudo rosdep init
+rosdep update
+rosdep install -i --from-path src --rosdistro humble -y 
+```
+
+Source the environment and build
+
+```console
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+```
+
+Finally, before running any application you have to source the workspace
+
+```console
+source ~/tiago_dual_public_ws/install/setup.bash
+```
+
+Also you can add it to your .bashrc
+
+
+## Simulation
+
+### Standalone
+
+You can see all arguments that you can launch the simulation with using:
+
+```bash
+ros2 launch pal_sea_arm_gazebo pal_sea_arm_gazebo.launch.py --show-args
+```
+
+Launch gazebo simulation in an empty world:
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True world_name:=empty base_type:=omni_base
+```
+
+<img src="doc/media/tiago_dual_gazebo.png" title="TIAGo++ simulation" width="85%">
+
+You can launch gazebo simulation using the pmb2 base and PAL office gazebo world by executing:
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True world_name:=pal_office base_type:=pmb2
+```
+
+To move the robot you can use the following command from another terminal:
+
+```console
+ros2 topic pub /mobile_base_controller/cmd_vel_unstamped geometry_msgs/msg/Twist '{linear: {x: 1}, angular: {z: 0}}' -r10
+```
+
+The velocities can be modified by changing the values of x and z.
+
+
+### Simulation + Navigation 2
+
+You can start the simulation and navigation together by using
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py navigation:=True base_type:=omni_base is_public_sim:=True
+```
+
+Then, you can send a goal:
+
+- With rviz2
+
+<img src="doc/media/rviz_send_goal.gif" title="Send goal with rviz2" width="85%">
+
+- By using Navigation 2 API. For further information see [Navigation 2 Tutorials](https://navigation.ros.org/tutorials/index.html)
+
+Then, goals can be sent in the same way.
+
+### Simulation + Navigation 2 + SLAM
+
+You can start the SLAM and navigation in simulation by using
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True base_type:=omni_base navigation:=True slam:=True
+```
+
+### Simulation + MoveIt 2
+
+To launch TIAGo++ simulation with MoveIt 2 you can use
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py moveit:=True
+```
+
+You can move the robot by:
+
+- Launching rviz2
+
+    ```console
+    ros2 launch tiago_dual_moveit_config moveit_rviz.launch.py
+    ```
+
+    <img src="doc/media/rviz_execute_movement.gif" title="Movement with rviz2 and MoveIt 2" width="85%">
+
+- Using MoveIt 2 API. For further information see [MoveIt 2 Tutorials](https://moveit.picknik.ai/humble/doc/tutorials/tutorials.html)
+
+### Simulation + Navigation 2 + MoveIt 2
+
+Finally, to launch all together:
+
+```console
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py base_type:=omni_base navigation:=True moveit:=True is_public_sim:=True
+```
+
+To use private simulation you can avoid to set is_public_sim argument.
