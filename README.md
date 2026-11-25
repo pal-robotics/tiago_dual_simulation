@@ -1,10 +1,8 @@
-TIAGo++ ROS 2 Simulation
-==================
+# TIAGo++ ROS 2 Simulation
 
 This repository contains the launch files to simulate the TIAGo++ robot in ROS 2.
 
-<img src="doc/media/tiago_dual_merged.png" title="TIAGo++" width="300">
-
+<img src="doc/media/tiago_dual.png" title="TIAGo++" width="500">
 
 ## Setup
 
@@ -14,7 +12,7 @@ This repository contains the launch files to simulate the TIAGo++ robot in ROS 2
 
 2. Update the apt package index and install needed packages
 
-```console
+```bash
 sudo apt-get update
 
 sudo apt-get install git python3-rosdep python3-colcon-common-extensions
@@ -29,18 +27,25 @@ sudo apt-get install git python3-rosdep python3-colcon-common-extensions
 
 Create a workspace and clone all repositories:
 
-```console
+```bash
 mkdir -p ~/tiago_dual_public_ws/src
 ```
 
 Now clone the following repos in the `src` folder:
+
 1. [tiago_dual_simulation](https://github.com/pal-robotics/tiago_dual_simulation)
 2. [tiago_dual_robot](https://github.com/pal-robotics/tiago_dual_robot)
 3. [tiago_dual_moveit_config](https://github.com/pal-robotics/tiago_dual_moveit_config)
 
+```bash
+git clone git@github.com:pal-robotics/tiago_dual_simulation.git 
+git clone git@github.com:pal-robotics/tiago_dual_robot.git 
+git clone git@github.com:pal-robotics/tiago_dual_moveit_config.git
+```
+
 Install dependencies using rosdep
 
-```console
+```bash
 sudo rosdep init
 rosdep update
 rosdep install -i --from-path src --rosdistro humble -y 
@@ -48,19 +53,18 @@ rosdep install -i --from-path src --rosdistro humble -y
 
 Source the environment and build
 
-```console
+```bash
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install
 ```
 
 Finally, before running any application you have to source the workspace
 
-```console
+```bash
 source ~/tiago_dual_public_ws/install/setup.bash
 ```
 
-Also you can add it to your .bashrc
-
+Also, you can add it to your `.bashrc`
 
 ## Simulation
 
@@ -69,38 +73,80 @@ Also you can add it to your .bashrc
 You can see all arguments that you can launch the simulation with using:
 
 ```bash
-ros2 launch pal_sea_arm_gazebo pal_sea_arm_gazebo.launch.py --show-args
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py --show-args
 ```
 
 Launch gazebo simulation in an empty world:
 
-```console
+```bash
 ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True world_name:=empty base_type:=omni_base
 ```
 
-<img src="doc/media/tiago_dual_gazebo.png" title="TIAGo++ simulation" width="85%">
+<img src="doc/media/gazebo.png" title="TIAGo++ simulation" width="85%">
 
 You can launch gazebo simulation using the pmb2 base and PAL office gazebo world by executing:
 
-```console
+```bash
 ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True world_name:=pal_office base_type:=pmb2
 ```
 
 To move the robot you can use the following command from another terminal:
 
-```console
-ros2 topic pub /mobile_base_controller/cmd_vel_unstamped geometry_msgs/msg/Twist '{linear: {x: 1}, angular: {z: 0}}' -r10
+```bash
+ros2 topic pub /mobile_base_controller/cmd_vel_unstamped geometry_msgs/msg/Twist "linear:
+  x: 1.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0"
 ```
 
-The velocities can be modified by changing the values of x and z.
+The velocities can be modified by changing the values of *x* and *z*. If you start the sim with the arg `base_type:=omni_base` the robot can move sideways by changing the value of *y*.
 
+To move the arm you could use one of the available motions, that can be checked with
+
+```bash
+ros2 service call /play_motion2/list_motions play_motion2_msgs/srv/ListMotions "{}"
+```
+
+and execute it with
+
+```bash
+ros2 run play_motion2 run_motion home
+```
+
+Alternatively, you could send a desired configuration to each arm via topic with the following command
+
+```bash
+ros2 topic pub /arm_right_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory "header:
+  stamp:
+    sec: 0
+    nanosec: 0
+  frame_id: ''
+joint_names:
+  - arm_right_1_joint
+  - arm_right_2_joint
+  - arm_right_3_joint
+  - arm_right_4_joint
+  - arm_right_5_joint
+  - arm_right_6_joint
+  - arm_right_7_joint
+points:
+  - positions: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    velocities: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    time_from_start:
+      sec: 2
+      nanosec: 0"
+```  
 
 ### Simulation + Navigation 2
 
 You can start the simulation and navigation together by using
 
-```console
-ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py navigation:=True base_type:=omni_base is_public_sim:=True
+```bash
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True navigation:=True base_type:=omni_base
 ```
 
 Then, you can send a goal:
@@ -117,7 +163,7 @@ Then, goals can be sent in the same way.
 
 You can start the SLAM and navigation in simulation by using
 
-```console
+```bash
 ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True base_type:=omni_base navigation:=True slam:=True
 ```
 
@@ -125,15 +171,15 @@ ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True ba
 
 To launch TIAGo++ simulation with MoveIt 2 you can use
 
-```console
-ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py moveit:=True
+```bash
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True base_type:=omni_base moveit:=True
 ```
 
 You can move the robot by:
 
 - Launching rviz2
 
-    ```console
+    ```bash
     ros2 launch tiago_dual_moveit_config moveit_rviz.launch.py
     ```
 
@@ -145,8 +191,8 @@ You can move the robot by:
 
 Finally, to launch all together:
 
-```console
-ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py base_type:=omni_base navigation:=True moveit:=True is_public_sim:=True
+```bash
+ros2 launch tiago_dual_gazebo tiago_dual_gazebo.launch.py is_public_sim:=True base_type:=omni_base navigation:=True moveit:=True
 ```
 
 To use private simulation you can avoid to set is_public_sim argument.
