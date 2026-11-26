@@ -15,7 +15,7 @@ This repository contains the launch files to simulate the TIAGo++ robot in ROS 2
 ```bash
 sudo apt-get update
 
-sudo apt-get install git python3-rosdep python3-colcon-common-extensions
+sudo apt-get install git python3-vcstool python3-rosdep python3-colcon-common-extensions
 ```
 
 > **Disclaimer**: In our testing environment, we've found out that the simulation is more reliable if we switch to Cyclone DDS. You can do this by installing it with `sudo apt install ros-humble-rmw-cyclonedds-cpp` and setting the `RMW_IMPLEMENTATION` environment variable: `export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`. More information on working with different DDS implementations [here](https://docs.ros.org/en/humble/How-To-Guides/Working-with-multiple-RMW-implementations.html).
@@ -29,26 +29,18 @@ Create a workspace and clone all repositories:
 
 ```bash
 mkdir -p ~/tiago_dual_public_ws/src
+cd ~/tiago_dual_public_ws
+vcs import --input https://raw.githubusercontent.com/pal-robotics/tiago_dual_simulation/humble-devel/tiago_dual_public.repos src
 ```
 
-Now clone the following repos in the `src` folder:
-
-1. [tiago_dual_simulation](https://github.com/pal-robotics/tiago_dual_simulation)
-2. [tiago_dual_robot](https://github.com/pal-robotics/tiago_dual_robot)
-3. [tiago_dual_moveit_config](https://github.com/pal-robotics/tiago_dual_moveit_config)
-
-```bash
-git clone git@github.com:pal-robotics/tiago_dual_simulation.git 
-git clone git@github.com:pal-robotics/tiago_dual_robot.git 
-git clone git@github.com:pal-robotics/tiago_dual_moveit_config.git
-```
+The [tiago_dual_public.repos](tiago_dual_public.repos) file clones the TIAGo++ repositories together with all the PAL Robotics packages they depend on, so that their latest sources are used instead of the released binaries.
 
 Install dependencies using rosdep
 
 ```bash
 sudo rosdep init
 rosdep update
-rosdep install -i --from-path src --rosdistro humble -y 
+rosdep install --from-paths src --ignore-src --rosdistro humble -y
 ```
 
 Source the environment and build
