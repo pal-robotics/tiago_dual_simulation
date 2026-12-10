@@ -2,6 +2,16 @@
 Changelog for package tiago_dual_gazebo
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* create gz sim topics bridge for public sim
+* pass base_type as an argument
+* add missing nav2 dep
+* throw error for private args
+* Propagate base_type param
+* Add missing dependency ros_gz_sim
+* Contributors: Narcis Miguel, Noel Jimenez, francescodorazio
+
 4.14.1 (2026-11-18)
 -------------------
 * Bump cmake_minimum_required to 3.10
