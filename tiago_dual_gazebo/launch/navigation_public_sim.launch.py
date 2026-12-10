@@ -34,6 +34,7 @@ class LaunchArguments(LaunchArgumentsBase):
     slam: DeclareLaunchArgument = CommonArgs.slam
     use_sim_time: DeclareLaunchArgument = CommonArgs.use_sim_time
     rviz: DeclareLaunchArgument = CommonArgs.rviz
+    base_type: DeclareLaunchArgument = TiagoDualArgs.base_type
 
 
 def generate_launch_description():
